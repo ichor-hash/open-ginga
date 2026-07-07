@@ -1,0 +1,8 @@
+jupyter
+notebook
+nbformat
+nbconvert
+scikit-learn
+xgboost
+matplotlib
+seaborn

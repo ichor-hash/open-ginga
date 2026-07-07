@@ -138,7 +138,29 @@ Ginga is an open, reproducible, versioned international football dataset that un
 ---
 
 ## Roadmap
+---
 
+## Sprint 6 -- Proving Ginga (v0.3)
+
+**Goal:** Shift focus from feature development to building trust. Prove that the dataset is immediately usable before adding new data sources.
+
+### Stage A: Architectural Strategy
+- Drafted `docs/FUTURE_UPDATES.md` detailing the "open-source data engine" philosophy.
+- Established a strict versioning policy ensuring immutable historical datasets while providing a path to incorporate ongoing tournaments (e.g., 2026 World Cup) via config-driven pipeline builds.
+
+### Stage B: Usability Notebooks
+- Built three foundational Jupyter notebooks in `notebooks/`:
+  - `01_quickstart.ipynb`: Demonstrates loading the dataset in under 30 seconds.
+  - `02_validation.ipynb`: Provides transparent EDA on missing values, date ranges, and Elo coverage.
+  - `03_baseline_prediction.ipynb`: Implements Logistic Regression and XGBoost to predict match outcomes based solely on Elo difference.
+
+### Stage C: Benchmarking
+- Established `docs/BENCHMARK.md`.
+- Baseline Logistic Regression achieved 58.4% accuracy (beating the 55.5% majority class baseline), proving that the `elo_difference` feature contains strong predictive signal without target leakage.
+
+### Stage D: Release
+- Tagged `v0.3` to mark the completion of the validation and trust phase.
+- Published project to GitHub repository `open-ginga`.
 The roadmap has been extracted to `docs/ROADMAP.md`.
 
 ---
