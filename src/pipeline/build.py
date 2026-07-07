@@ -221,9 +221,6 @@ def stage_2_5_rankings_enrichment(df: pd.DataFrame) -> pd.DataFrame:
     print("STAGE 2.5: FIFA Rankings Enrichment")
     print("=" * 60)
     
-    # We dynamically load the module to avoid circular imports or messy paths
-    import sys
-    sys.path.append(str(ROOT))
     from src.enrichment.rankings import enrich_rankings
     
     rankings_path = RAW / "fifa_rankings" / "fifa_mens_rank.csv"
@@ -245,8 +242,6 @@ def stage_2_6_market_value_enrichment(df: pd.DataFrame) -> pd.DataFrame:
     print("STAGE 2.6: Squad Market Value Enrichment")
     print("=" * 60)
     
-    import sys
-    sys.path.append(str(ROOT))
     from src.enrichment.market_value import enrich_market_value
     
     mv_path = RAW / "market_value" / "fifa_player_performance_market_value.csv"
@@ -268,8 +263,6 @@ def stage_2_7_feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     print("STAGE 2.7: Feature Engineering")
     print("=" * 60)
     
-    import sys
-    sys.path.append(str(ROOT))
     from src.features.build_features import compute_features
     
     hosts_path = RAW / "worldcups_ai" / "host_countries_curated.csv"
@@ -291,47 +284,25 @@ def stage_3_validation(df: pd.DataFrame) -> None:
     print("STAGE 3: Validation")
     print("=" * 60)
 
-    checks_passed = 0
-    checks_total = 0
-
-    def check(name, condition, detail=""):
-        nonlocal checks_passed, checks_total
-        checks_total += 1
-        status = "PASS" if condition else "FAIL"
-        msg = f"  [{status}] {name}"
-        if detail:
-            msg += f"  -- {detail}"
-        print(msg)
-        if condition:
-            checks_passed += 1
-        else:
-            raise AssertionError(f"VALIDATION FAILED: {name}. {detail}")
-
     # Core checks
-    check("Row count", len(df) == 1312, f"got {len(df)}")
-    check("match_id unique", df["match_id"].duplicated().sum() == 0)
-    check("No missing home_team_name", df["home_team_name"].isna().sum() == 0)
-    check("No missing away_team_name", df["away_team_name"].isna().sum() == 0)
-    check("match_date valid", df["match_date"].isna().sum() == 0)
-    check("home != away team", (df["home_team_id"] == df["away_team_id"]).sum() == 0)
-    check("Scores non-negative",
-          (df["home_team_score"].dropna() < 0).sum() + (df["away_team_score"].dropna() < 0).sum() == 0)
+    assert len(df) == 1312, f"Expected 1312 rows, got {len(df)}"
+    assert df["match_id"].duplicated().sum() == 0, "match_id not unique"
+    assert df["home_team_name"].isna().sum() == 0, "Missing home_team_name"
+    assert df["away_team_name"].isna().sum() == 0, "Missing away_team_name"
+    assert df["match_date"].isna().sum() == 0, "Missing match_date"
+    assert (df["home_team_id"] == df["away_team_id"]).sum() == 0, "home == away team"
+    assert (df["home_team_score"].dropna() < 0).sum() + (df["away_team_score"].dropna() < 0).sum() == 0, "Negative scores"
 
     # Elo checks
     elo_missing = df["home_team_elo"].isna().sum() + df["away_team_elo"].isna().sum()
     total_elo_slots = len(df) * 2
     coverage_pct = (total_elo_slots - elo_missing) / total_elo_slots * 100
-    check("Elo coverage > 95%", coverage_pct > 95, f"{elo_missing} missing Elo values ({coverage_pct:.1f}% coverage)")
-    check("Elo range plausible",
-          df["home_team_elo"].dropna().min() > 500 and df["away_team_elo"].dropna().max() < 3000,
-          f"range: {df['home_team_elo'].min()} - {df['away_team_elo'].max()}")
+    assert coverage_pct > 95, f"Elo coverage too low: {coverage_pct:.1f}%"
+    assert df["home_team_elo"].dropna().min() > 500, "Elo too low"
+    assert df["away_team_elo"].dropna().max() < 3000, "Elo too high"
+    assert df["elo_difference"].isna().sum() <= elo_missing, "Elo difference missing unexpectedly"
 
-    # Anti-leakage spot check: Elo should be from BEFORE match date
-    # (We verify by construction -- the lookup uses strict < on date)
-    check("Elo difference computed where possible",
-          df["elo_difference"].isna().sum() <= elo_missing)
-
-    print(f"\n  {checks_passed}/{checks_total} checks passed.")
+    print("  All validation checks passed.")
     print()
 
 
