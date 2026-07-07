@@ -15,12 +15,17 @@ import csv
 import sys
 from pathlib import Path
 
+# ---------------------------------------------------------------------------
+# Paths (all relative to project root)
+# ---------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))
+
 import pandas as pd
 
 # ---------------------------------------------------------------------------
 # Paths (all relative to project root)
 # ---------------------------------------------------------------------------
-ROOT = Path(__file__).resolve().parent.parent.parent
 DATA = ROOT / "data"
 RAW = DATA / "raw"
 INTERIM = DATA / "interim"
@@ -320,16 +325,24 @@ def stage_4_release(df: pd.DataFrame, version: str = "v0.2") -> None:
     release_dir.mkdir(parents=True, exist_ok=True)
 
     for out_dir in [PROCESSED, release_dir]:
-        parquet_path = out_dir / f"ginga_{version}.parquet"
-        csv_path = out_dir / f"ginga_{version}.csv"
-
-        df.to_parquet(parquet_path, index=False, engine="pyarrow")
-        df.to_csv(csv_path, index=False)
+        # Full dataset
+        df.to_parquet(out_dir / f"ginga_{version}.parquet", index=False, engine="pyarrow")
+        df.to_csv(out_dir / f"ginga_{version}.csv", index=False)
+        
+        # Train split (pre-2022)
+        train_df = df[df['match_date'].dt.year < 2022]
+        train_df.to_parquet(out_dir / f"ginga_train_{version}.parquet", index=False, engine="pyarrow")
+        train_df.to_csv(out_dir / f"ginga_train_{version}.csv", index=False)
+        
+        # Test split (2022 onwards)
+        test_df = df[df['match_date'].dt.year >= 2022]
+        test_df.to_parquet(out_dir / f"ginga_test_{version}.parquet", index=False, engine="pyarrow")
+        test_df.to_csv(out_dir / f"ginga_test_{version}.csv", index=False)
 
     pq = PROCESSED / f"ginga_{version}.parquet"
-    cv = PROCESSED / f"ginga_{version}.csv"
-    print(f"  [OK] {pq.name}  ({pq.stat().st_size:,} bytes)")
-    print(f"  [OK] {cv.name}      ({cv.stat().st_size:,} bytes)")
+    print(f"  [OK] {pq.name} ({pq.stat().st_size:,} bytes)")
+    print(f"  [OK] ginga_train_{version}.parquet ({len(train_df)} rows)")
+    print(f"  [OK] ginga_test_{version}.parquet ({len(test_df)} rows)")
     print(f"  Final shape: {df.shape[0]} rows x {df.shape[1]} columns")
     print()
 

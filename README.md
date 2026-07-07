@@ -14,16 +14,17 @@ Rather than being a static CSV dump that rots over time, Ginga is designed as a 
 
 ## Quickstart (v1.0)
 
-Ginga provides pre-compiled `Parquet` and `CSV` releases. You can load the official **v1.0** dataset in pandas in under a second:
+Ginga provides pre-compiled `Parquet` and `CSV` releases. For standard ML workflows, we automatically split the dataset into `train` (1930 - 2018) and `test` (2022 World Cup) to provide a standard benchmark for the community.
 
 ```python
 import pandas as pd
 
-# Load the v1.0 release
-df = pd.read_parquet('data/processed/ginga_v1.0.parquet')
+# Load the v1.0 standard splits
+train_df = pd.read_parquet('data/releases/v1.0/ginga_train_v1.0.parquet')
+test_df = pd.read_parquet('data/releases/v1.0/ginga_test_v1.0.parquet')
 
 # View the columns
-print(df.info())
+print(train_df.info())
 ```
 
 ## What's Inside v1.0?
