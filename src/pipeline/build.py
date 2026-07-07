@@ -378,7 +378,7 @@ def main():
     df = stage_2_6_market_value_enrichment(df)
     df = stage_2_7_feature_engineering(df)
     stage_3_validation(df)
-    stage_4_release(df, version="v0.6")
+    stage_4_release(df, version="v1.0")
 
     print("Pipeline complete.")
     print()

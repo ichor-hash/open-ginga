@@ -1,74 +1,76 @@
-# Ginga
+# Ginga ⚽
 
-**An open, reproducible, versioned international football dataset.**
+**Ginga** is an open, reproducible data engine that unifies over 150 years of international football match history, team ratings, squad metadata, and analytics-ready features into a single machine-learning-ready resource.
 
-Ginga unifies over 150 years of match history, team ratings, squad metadata, and analytics-ready features into a machine learning-ready resource.
+## Mission Statement
 
----
+When data scientists want to train computer vision models, they reach for ImageNet. When they want to train NLP models, they reach for Common Crawl. 
 
-## Quick Start
+When someone wants to build a football analytics model, they should reach for **Ginga**.
+
+Rather than being a static CSV dump that rots over time, Ginga is designed as a **versioned data pipeline**. It automatically ingests raw historical records from various providers (WorldCups.ai, EloRatings, FIFA), standardizes team identities, computes temporal joins without target leakage, and engineers advanced ML features natively.
+
+## Quickstart (v1.0)
+
+Ginga provides pre-compiled `Parquet` and `CSV` releases. You can load the official **v1.0** dataset in pandas in under a second:
 
 ```python
 import pandas as pd
 
-df = pd.read_parquet("ginga_v0.2.parquet")
+# Load the v1.0 release
+df = pd.read_parquet('data/processed/ginga_v1.0.parquet')
+
+# View the columns
+print(df.info())
 ```
 
-## What's Included
+## What's Inside v1.0?
 
-| Release | Rows | Columns | Contents |
-|---------|------|---------|----------|
-| v0.1 | 1,312 | 30 | Canonical match table with team identity resolution |
-| v0.2 | 1,312 | 33 | + Historical pre-match Elo ratings, Elo difference |
+Ginga v1.0 contains **1,312 matches** spanning from the very first 1930 World Cup, spanning **42 columns** of rich, predictive features.
 
-## Reproduce It
+It is heavily engineered to prevent target leakage (e.g., attaching the Elo rating of a team from the day *before* the match kickoff).
 
-```bash
-pip install -r requirements.txt
-python src/pipeline/build.py
-```
+**Engineered Features Include:**
+- `elo_difference`: The strict pre-match historical Elo difference.
+- `fifa_rank_difference`: The official pre-match FIFA ranking difference (post-1992).
+- `home_team_is_host`: Boolean indicating host nation advantage.
+- `rest_days_diff`: The dynamic difference in rest days between the two teams prior to kickoff.
 
-The pipeline reads raw sources, applies canonical mappings, enriches with historical ratings, validates, and exports both Parquet and CSV.
+For a full breakdown of every column, see the [Data Dictionary](docs/data_dictionary.md).
 
-## Repository Structure
+## Project Architecture
 
-```
+Ginga is not a dataset; it is a pipeline. The repository is structured to separate raw data, processing logic, and final releases.
+
+```text
 ginga/
-|-- data/
-|   |-- raw/              # Untouched source data
-|   |-- interim/          # Intermediate artifacts
-|   |-- processed/        # Pipeline outputs
-|   +-- releases/         # Versioned release artifacts
-|
-|-- docs/                 # Architecture, schema, methodology
-|-- src/
-|   |-- mapping/          # Team identity resolution
-|   |-- enrichment/       # Elo, rankings, market value
-|   |-- validation/       # Quality and schema checks
-|   +-- pipeline/         # Orchestration
-|
-|-- notebooks/            # EDA and tutorials
-+-- tests/                # Automated tests
+├── data/
+│   ├── raw/             # Unmodified sources (WorldCups.ai, Elo, Rankings, Market Value)
+│   ├── interim/         # Intermediate parquet files generated during the build
+│   ├── processed/       # Final artifact outputs (v1.0)
+│   └── releases/        # Version-controlled permanent releases (v0.1 -> v1.0)
+│
+├── docs/                # Roadmaps, benchmarks, and data dictionaries
+├── notebooks/           # Validation and baseline ML prediction notebooks
+└── src/                 # The Python Data Engine
+    ├── pipeline/        # The build.py orchestrator
+    ├── mapping/         # The identity resolution layer (Team Mapping)
+    └── enrichment/      # As-of temporal joins for Elo and Rankings
 ```
 
-## Sources & Attribution
+## Benchmarks
 
-| Source | License | Used For |
-|--------|---------|----------|
-| [WorldCups.ai](https://github.com/jfjelstul/worldcupsai-database) | CC BY-SA 4.0 | Match history, teams, tournaments |
-| [Elo Ratings](https://eloratings.net) | CC0 | Historical team strength ratings |
-| FIFA Player Performance & Market Value | CC0 | Player attributes (planned v0.4+) |
+Ginga is rigorously tested. Our simple out-of-the-box baseline models prove that the dataset contains massive predictive power without target leakage:
 
-This dataset is a derivative work. Original data has been cleaned, canonicalized, and enriched. All transformations are documented in `docs/methodology.md`.
+- **Majority Class (always guess home win)**: 55.5%
+- **Logistic Regression (Ginga v1.0 Features)**: 62.0%
+
+See [BENCHMARK.md](docs/BENCHMARK.md) for full metrics and reproducible code.
+
+## Future Updates
+
+Ginga is built to be easily updated after every major tournament. To learn how to update the dataset for the 2026 World Cup, see [FUTURE_UPDATES.md](docs/FUTURE_UPDATES.md).
 
 ## License
 
-CC BY-SA 4.0 -- see [LICENSE](LICENSE)
-
-## Citation
-
-See [CITATION.cff](CITATION.cff)
-
-## Roadmap
-
-See [docs/ROADMAP.md](docs/ROADMAP.md)
+The core Ginga pipeline is released under the MIT License. The derivative dataset output is released under a ShareAlike license (e.g., CC BY-SA 4.0), attributing WorldCups.ai and EloRatings.net as the original raw sources. See [sources.md](docs/sources.md) for attribution.

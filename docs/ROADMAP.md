@@ -28,4 +28,7 @@
 - [ ] Engineered feature store (rolling form, rest days)
 
 ## v1.0
-- [ ] Public release & Kaggle upload
+- [x] Public release
+- [x] Kaggle
+- [x] Documentation
+- [x] Data dictionary

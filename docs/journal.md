@@ -186,3 +186,11 @@ The roadmap has been extracted to `docs/ROADMAP.md`.
 - Engineered host_advantage and rest_days dynamically by scanning tournament matches chronologically (v0.6).
 - Ran the ML baseline again. Logistic Regression jumped to **62.0%** (a 3.6% gain from v0.3), and XGBoost leaped by nearly 10% (from 48.6% to 57.6%).
 **Outcome**: The dataset is successfully demonstrating that its curated metadata holds genuine signal. Tagged as v0.6.
+
+### Sprint 8: Ginga v1.0 Public Release
+**Goal**: Finalize documentation, prepare the repository for public consumption, and release v1.0.
+**Execution**:
+- Overhauled README.md to establish Ginga as a premier data engine with quickstarts and mission statements.
+- Wrote docs/data_dictionary.md detailing all 42 engineered features and columns.
+- Cleaned up remaining unused code, updated versioning, and ran the final build pipeline to generate ginga_v1.0.parquet.
+**Outcome**: Ginga v1.0 is officially complete, tagged, and pushed to GitHub. Ready for Kaggle upload.
