@@ -10,6 +10,8 @@ When someone wants to build a football analytics model, they should reach for **
 
 Rather than being a static CSV dump that rots over time, Ginga is designed as a **versioned data pipeline**. It automatically ingests raw historical records from various providers (WorldCups.ai, EloRatings, FIFA), standardizes team identities, computes temporal joins without target leakage, and engineers advanced ML features natively.
 
+*To learn more about how Ginga prevents target leakage and why it's built this way, read our [Design Philosophy](docs/DESIGN_PHILOSOPHY.md).*
+
 ## Quickstart (v1.0)
 
 Ginga provides pre-compiled `Parquet` and `CSV` releases. You can load the official **v1.0** dataset in pandas in under a second:
