@@ -47,3 +47,12 @@ If you find a bug, fix the source data or the pipeline. Never edit the final Par
 ## License
 
 MIT. Use it to build whatever you want.
+
+## Acknowledgments
+Ginga is built on the shoulders of giants. This pipeline would not be possible without the incredible open-source data collection efforts of the following sources:
+- **Base Match Data**: Sourced from the historical archives at WorldCups.ai.
+- **Historical Elo Ratings**: Sourced from the global rating tracking at EloRatings.net.
+- **FIFA Rankings**: Official historical rankings published by FIFA.
+- **Market Values**: Derived from historical squad valuations on Transfermarkt.
+
+*Ginga is a derivative, programmatic unification of these sources. All credit for the raw data collection belongs to the original authors.*
