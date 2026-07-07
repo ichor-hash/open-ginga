@@ -213,6 +213,76 @@ def _lookup_pre_match_elo(elo_by_team: dict, team_name: str, match_date) -> int:
 
 
 # ===================================================================
+# STAGE 2.5: FIFA Rankings Enrichment
+# ===================================================================
+def stage_2_5_rankings_enrichment(df: pd.DataFrame) -> pd.DataFrame:
+    """Attach pre-match FIFA Rankings."""
+    print("=" * 60)
+    print("STAGE 2.5: FIFA Rankings Enrichment")
+    print("=" * 60)
+    
+    # We dynamically load the module to avoid circular imports or messy paths
+    import sys
+    sys.path.append(str(ROOT))
+    from src.enrichment.rankings import enrich_rankings
+    
+    rankings_path = RAW / "fifa_rankings" / "fifa_mens_rank.csv"
+    mapping_path = MAPPING
+    
+    df = enrich_rankings(df, str(rankings_path), str(mapping_path))
+    
+    print(f"  -> matches_rankings: {len(df)} rows x {len(df.columns)} columns")
+    print()
+    return df
+
+
+# ===================================================================
+# STAGE 2.6: Squad Market Value Enrichment
+# ===================================================================
+def stage_2_6_market_value_enrichment(df: pd.DataFrame) -> pd.DataFrame:
+    """Attach squad market values."""
+    print("=" * 60)
+    print("STAGE 2.6: Squad Market Value Enrichment")
+    print("=" * 60)
+    
+    import sys
+    sys.path.append(str(ROOT))
+    from src.enrichment.market_value import enrich_market_value
+    
+    mv_path = RAW / "market_value" / "fifa_player_performance_market_value.csv"
+    mapping_path = MAPPING
+    
+    df = enrich_market_value(df, str(mv_path), str(mapping_path))
+    
+    print(f"  -> matches_market_value: {len(df)} rows x {len(df.columns)} columns")
+    print()
+    return df
+
+
+# ===================================================================
+# STAGE 2.7: Feature Engineering
+# ===================================================================
+def stage_2_7_feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
+    """Attach v0.6 engineered features (rest days, host advantage)."""
+    print("=" * 60)
+    print("STAGE 2.7: Feature Engineering")
+    print("=" * 60)
+    
+    import sys
+    sys.path.append(str(ROOT))
+    from src.features.build_features import compute_features
+    
+    hosts_path = RAW / "worldcups_ai" / "host_countries_curated.csv"
+    mapping_path = MAPPING
+    
+    df = compute_features(df, str(hosts_path), str(mapping_path))
+    
+    print(f"  -> matches_features: {len(df)} rows x {len(df.columns)} columns")
+    print()
+    return df
+
+
+# ===================================================================
 # STAGE 3: Validation
 # ===================================================================
 def stage_3_validation(df: pd.DataFrame) -> None:
@@ -304,8 +374,11 @@ def main():
 
     df = stage_1_matches_base()
     df = stage_2_elo_enrichment(df)
+    df = stage_2_5_rankings_enrichment(df)
+    df = stage_2_6_market_value_enrichment(df)
+    df = stage_2_7_feature_engineering(df)
     stage_3_validation(df)
-    stage_4_release(df)
+    stage_4_release(df, version="v0.6")
 
     print("Pipeline complete.")
     print()
