@@ -176,3 +176,13 @@ The roadmap has been extracted to `docs/ROADMAP.md`.
 7. **Isolate pipeline stages.** Raw -> matches_base -> elo_enriched -> feature_store -> ginga_v1. Each stage produces a new dataset.
 
 
+
+### Sprint 7: Feature Engineering & V0.6 Release
+**Goal**: Integrate FIFA Rankings, Squad Market Values, and engineered features (Rest Days, Host Advantage) to improve predictive accuracy.
+**Execution**:
+- Restructured the pipeline into stages in src/pipeline/build.py.
+- Built mapping and profiling for the newly added FIFA rankings dataset (v0.4).
+- Aggregated generic squad market value metrics for the top 8 nations (v0.5).
+- Engineered host_advantage and rest_days dynamically by scanning tournament matches chronologically (v0.6).
+- Ran the ML baseline again. Logistic Regression jumped to **62.0%** (a 3.6% gain from v0.3), and XGBoost leaped by nearly 10% (from 48.6% to 57.6%).
+**Outcome**: The dataset is successfully demonstrating that its curated metadata holds genuine signal. Tagged as v0.6.
