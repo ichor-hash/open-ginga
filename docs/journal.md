@@ -105,16 +105,41 @@ Ginga is an open, reproducible, versioned international football dataset that un
 
 ---
 
+---
+
+## Sprint 5 -- Repo Restructure & v0.2 Release
+
+**Goal:** Professionalize the repository structure and enrich the dataset with historical pre-match Elo ratings.
+
+### Stage A: Repository Restructure
+- Reorganized project into a professional data engineering layout (e.g., `data/raw`, `src/pipeline`, `docs/`).
+- Added top-level project files: `README.md`, `CITATION.cff`, `CHANGELOG.md`, `LICENSE`, `requirements.txt`.
+- Created detailed documentation: `docs/architecture.md`, `docs/schema.md`, `docs/data_dictionary.md`, `docs/methodology.md`, `docs/ROADMAP.md`.
+- Frozen `v0.1` via git tag prior to restructure to preserve its exact state.
+
+### Stage B: Historical Rating Enrichment (v0.2)
+- Built `src/enrichment/elo.py` to handle rating attachment.
+- **Key Design Decision:** Implemented a temporal as-of join. For any given match, the pipeline looks up the team's most recent Elo rating recorded *strictly before* the match kickoff date (`rating_date < match_date`).
+- This design completely eliminates target leakage, making the dataset safe for predictive modeling.
+
+### Stage C: Pipeline Orchestration
+- Rewrote `src/pipeline/build.py` to orchestrate the entire flow end-to-end:
+  1. Canonical Matches (`matches_base`)
+  2. Historical Rating Enrichment (`matches_elo`)
+  3. Validation
+  4. Release Builder
+- Updated validation logic to accommodate expected missing Elo ratings (e.g., debutant teams playing their first international match). Validation now checks for >95% Elo coverage.
+
+### Stage D: Release
+- Generated `ginga_v0.2.parquet` and `ginga_v0.2.csv`.
+- Final shape: 1,312 rows x 33 columns.
+- Elo coverage achieved: ~96.5% (93 missing ratings across 2,624 team-match instances).
+
+---
+
 ## Roadmap
 
-| Version | Scope | Status |
-|---------|-------|--------|
-| v0.1 | Clean backbone table with canonical team names | Done |
-| v0.2 | Attach pre-match Elo ratings | Next |
-| v0.3 | Tournament metadata enrichment | Planned |
-| v1.0 | Full release: `ginga_v1.parquet` + `ginga_v1.csv` | Planned |
-| v1.1+ | FIFA rankings, squad metadata, market values | Future |
-| v2.0 | Engineered feature store | Future |
+The roadmap has been extracted to `docs/ROADMAP.md`.
 
 ---
 

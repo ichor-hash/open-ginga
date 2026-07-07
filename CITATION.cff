@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: Ginga
+message: "If you use this dataset, please cite it as below."
+type: dataset
+authors:
+  - name: Ginga Contributors
+date-released: "2026-07-07"
+version: "0.2"
+license: CC-BY-SA-4.0
+url: "https://github.com/ginga-football/ginga"
+abstract: >-
+  An open, reproducible, versioned international football dataset
+  that unifies match history, team ratings, and analytics-ready
+  features for machine learning.
