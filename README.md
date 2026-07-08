@@ -46,7 +46,7 @@ If you find a bug, fix the source data or the pipeline. Never edit the final Par
 
 ## License
 
-MIT. Use it to build whatever you want.
+CC0 Public Domain. Use it to build whatever you want.
 
 ## Acknowledgments
 Ginga is built on the shoulders of giants. This pipeline would not be possible without the incredible open-source data collection efforts of the following sources:
