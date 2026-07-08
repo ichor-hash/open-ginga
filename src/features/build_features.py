@@ -65,7 +65,31 @@ def compute_features(matches_df: pd.DataFrame, hosts_path: str, mapping_path: st
     matches = pd.merge(matches, home_rest, on='match_id', how='left')
     matches = pd.merge(matches, away_rest, on='match_id', how='left')
     
-    # For the first match of a tournament, rest_days will be NaN. We can fill with a high number like 30, or leave as NaN.
-    # We will leave as NaN for now, but models can fill it.
+    # -------------------------------------------------------------------
+    # 3. 5-Match Win Streaks
+    # -------------------------------------------------------------------
+    # Melt to team level, calculate rolling sum of wins, pivot back
+    home_wins = matches[['match_id', 'tournament_id', 'match_date', 'home_team_name', 'home_team_win']].rename(columns={'home_team_name': 'team', 'home_team_win': 'win'})
+    home_wins['is_home'] = True
+
+    away_wins = matches[['match_id', 'tournament_id', 'match_date', 'away_team_name', 'away_team_win']].rename(columns={'away_team_name': 'team', 'away_team_win': 'win'})
+    away_wins['is_home'] = False
+
+    team_wins = pd.concat([home_wins, away_wins]).sort_values(['team', 'match_date'])
     
+    # Calculate rolling win streak (excluding current match to prevent target leakage)
+    # Using min_periods=1 so we get a number even if they haven't played 5 matches
+    team_wins['win'] = team_wins['win'].astype(int)
+    team_wins['win_streak_5'] = team_wins.groupby('team')['win'].transform(lambda x: x.shift(1).rolling(window=5, min_periods=1).sum())
+
+    home_streak = team_wins[team_wins['is_home']][['match_id', 'win_streak_5']].rename(columns={'win_streak_5': 'home_team_win_streak_5'})
+    away_streak = team_wins[~team_wins['is_home']][['match_id', 'win_streak_5']].rename(columns={'win_streak_5': 'away_team_win_streak_5'})
+
+    matches = pd.merge(matches, home_streak, on='match_id', how='left')
+    matches = pd.merge(matches, away_streak, on='match_id', how='left')
+    
+    # Fill NaN for teams with no prior matches
+    matches['home_team_win_streak_5'] = matches['home_team_win_streak_5'].fillna(0)
+    matches['away_team_win_streak_5'] = matches['away_team_win_streak_5'].fillna(0)
+
     return matches

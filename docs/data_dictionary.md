@@ -1,6 +1,6 @@
 # Ginga Data Dictionary (v1.0)
 
-This document describes all 42 columns available in the `ginga_v1.0.parquet` and `ginga_v1.0.csv` dataset.
+This document describes all 44 columns available in the `ginga_v1.0.parquet` and `ginga_v1.0.csv` dataset.
 
 ## Identifiers
 | Column | Type | Description |
@@ -63,3 +63,5 @@ This document describes all 42 columns available in the `ginga_v1.0.parquet` and
 | `away_team_is_host` | Boolean | `True` if the away team is the official host nation of the tournament. |
 | `home_team_rest_days` | Float | The number of days since the home team's last match in the tournament. |
 | `away_team_rest_days` | Float | The number of days since the away team's last match in the tournament. |
+| `home_team_win_streak_5` | Integer | The number of wins the home team had in their previous 5 matches (pre-match). |
+| `away_team_win_streak_5` | Integer | The number of wins the away team had in their previous 5 matches (pre-match). |
